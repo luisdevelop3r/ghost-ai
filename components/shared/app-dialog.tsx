@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 import {
   Dialog,
@@ -36,6 +36,11 @@ export function AppDialog({
   footer,
   className,
 }: AppDialogProps) {
+  // Element that had focus when the dialog opened. Radix only restores focus
+  // to a DialogTrigger, and this dialog is opened by external state, so the
+  // element is stored here and focused again on close.
+  const openerRef = useRef<HTMLElement | null>(null);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -43,6 +48,20 @@ export function AppDialog({
           "gap-0 overflow-hidden rounded-3xl border border-surface-border bg-elevated p-0 text-copy-primary ring-0 sm:max-w-md",
           className
         )}
+        onOpenAutoFocus={() => {
+          // Runs before Radix moves focus into the dialog, so activeElement
+          // is still the control that opened it.
+          const active = document.activeElement;
+          openerRef.current =
+            active instanceof HTMLElement && active !== document.body
+              ? active
+              : null;
+        }}
+        onCloseAutoFocus={(event) => {
+          // Prevent Radix's own restore, which targets the missing trigger.
+          event.preventDefault();
+          openerRef.current?.focus();
+        }}
       >
         <DialogHeader className="gap-1.5 px-6 pt-6 pr-12 pb-4">
           <DialogTitle className="text-base font-semibold text-copy-primary">
