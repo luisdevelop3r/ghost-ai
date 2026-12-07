@@ -76,7 +76,10 @@ export function ProjectSidebar({
             <TabsTrigger value="my-projects">My Projects</TabsTrigger>
             <TabsTrigger value="shared">Shared</TabsTrigger>
           </TabsList>
-          <TabsContent value="my-projects" className="flex flex-col">
+          <TabsContent
+            value="my-projects"
+            className="flex min-h-0 flex-col overflow-y-auto"
+          >
             {ownedProjects.length > 0 ? (
               <ProjectList
                 projects={ownedProjects}
