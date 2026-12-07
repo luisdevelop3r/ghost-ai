@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { AppDialog } from "@/components/shared/app-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { validateProjectName } from "@/lib/project-name";
 
 interface RenameProjectDialogProps {
   open: boolean;
@@ -18,6 +19,7 @@ interface RenameProjectDialogProps {
 }
 
 const FORM_ID = "rename-project-form";
+const ERROR_ID = "rename-project-name-error";
 
 export function RenameProjectDialog({
   open,
@@ -28,7 +30,8 @@ export function RenameProjectDialog({
   onClose,
   onSubmit,
 }: RenameProjectDialogProps) {
-  const canSubmit = name.trim() !== "" && !isLoading;
+  const { isValid, error } = validateProjectName(name);
+  const canSubmit = isValid && !isLoading;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -70,9 +73,15 @@ export function RenameProjectDialog({
           value={name}
           onChange={(event) => onNameChange(event.target.value)}
           autoComplete="off"
-          autoFocus
           disabled={isLoading}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? ERROR_ID : undefined}
         />
+        {error && (
+          <p id={ERROR_ID} role="alert" className="text-sm text-error">
+            {error}
+          </p>
+        )}
       </form>
     </AppDialog>
   );

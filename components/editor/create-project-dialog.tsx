@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { AppDialog } from "@/components/shared/app-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { validateProjectName } from "@/lib/project-name";
 import { slugify } from "@/lib/slugify";
 
 interface CreateProjectDialogProps {
@@ -17,6 +18,7 @@ interface CreateProjectDialogProps {
 }
 
 const FORM_ID = "create-project-form";
+const ERROR_ID = "create-project-name-error";
 
 export function CreateProjectDialog({
   open,
@@ -27,7 +29,8 @@ export function CreateProjectDialog({
   onSubmit,
 }: CreateProjectDialogProps) {
   const slug = slugify(name);
-  const canSubmit = slug !== "" && !isLoading;
+  const { isValid, error } = validateProjectName(name);
+  const canSubmit = isValid && !isLoading;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -71,7 +74,14 @@ export function CreateProjectDialog({
           placeholder="My architecture"
           autoComplete="off"
           disabled={isLoading}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? ERROR_ID : undefined}
         />
+        {error && (
+          <p id={ERROR_ID} role="alert" className="text-sm text-error">
+            {error}
+          </p>
+        )}
         <p className="text-sm text-copy-muted">
           Slug:{" "}
           <span className="font-mono break-all text-copy-secondary">
